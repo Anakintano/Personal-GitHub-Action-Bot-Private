@@ -41,6 +41,12 @@ class ReviewRegressions(unittest.TestCase):
         log = "2026-11-03T10:01:02Z ##[group]Compile\nerror: missing header\n##[endgroup]"
         self.assertEqual(trim_log(log), "error: missing header")
 
+    def test_overlapping_error_context_keeps_all_lines_once(self):
+        lines = [f"context {number}" for number in range(160)]
+        lines[52] = "error one"
+        lines[105] = "error two"
+        self.assertEqual(trim_log("\n".join(lines)), "\n".join(lines[2:156]))
+
     def test_private_key_is_removed_as_one_block(self):
         log = (
             "2026-11-03T10:01:02.123Z ERROR loading credentials\n"
