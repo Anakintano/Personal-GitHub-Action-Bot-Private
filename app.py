@@ -166,6 +166,8 @@ def handle_github(delivery: Delivery) -> bool | None:
                 return
             if not failed:
                 store.record_success(db, workflow, run.run_number, run.run_attempt)
+            if failed:
+                body += f"\n\n[View workflow run](https://github.com/{repo}/actions/runs/{run.id})"
             github.upsert_comment(
                 pr,
                 run.workflow_id,
