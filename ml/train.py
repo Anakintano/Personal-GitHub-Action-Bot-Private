@@ -4,6 +4,7 @@ import json
 import sqlite3
 from contextlib import closing
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import joblib
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -63,7 +64,10 @@ def main() -> None:
                     labels.append(category)
 
     model.fit(logs, labels)
-    joblib.dump(model, args.output)
+    with TemporaryDirectory(dir=args.output.parent) as directory:
+        candidate = Path(directory) / args.output.name
+        joblib.dump(model, candidate)
+        candidate.replace(args.output)
     print(f"Saved {args.output} from {len(logs)} examples.")
     if args.report:
         report = {
