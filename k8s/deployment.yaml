@@ -41,7 +41,7 @@ spec:
                 name: ci-failure-explainer
           readinessProbe:
             httpGet:
-              path: /healthz
+              path: /readyz
               port: http
           livenessProbe:
             httpGet:
