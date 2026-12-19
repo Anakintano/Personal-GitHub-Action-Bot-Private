@@ -1,6 +1,8 @@
 import time
 from collections.abc import Iterator
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
+from email.utils import parsedate_to_datetime
+from math import ceil
 from urllib.parse import urlsplit
 
 import httpx
@@ -14,10 +16,16 @@ API_VERSION = "2026-03-10"
 
 def retry_429(headers: httpx.Headers, attempt: int) -> bool:
     RATE_LIMITED.inc()
-    delay = headers.get("Retry-After", "")
-    delay = (
-        int(delay) if delay.isascii() and delay.isdecimal() and len(delay) < 10 else 0
-    )
+    retry_after = headers.get("Retry-After", "").strip()
+    delay = 0
+    if retry_after.isascii() and retry_after.isdecimal() and len(retry_after) < 10:
+        delay = int(retry_after)
+    elif retry_after:
+        try:
+            retry_at = parsedate_to_datetime(retry_after)
+            delay = ceil((retry_at - datetime.now(UTC)).total_seconds())
+        except (ValueError, TypeError, OverflowError):
+            pass
     if attempt == 3 or delay > 60:
         return False
     time.sleep(max(delay, 2**attempt))

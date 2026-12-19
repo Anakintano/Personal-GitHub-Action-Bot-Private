@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import store
-from github_client import GitHubClient
+from github_client import GitHubClient, retry_429
 from log_processor import trim_log
 from ml.model import load_model, predict
 
@@ -15,6 +15,20 @@ class ReviewRegressions(unittest.TestCase):
         self.addCleanup(load_model.cache_clear)
         with patch("ml.model.joblib.load", side_effect=FileNotFoundError):
             self.assertIsNone(predict("error: missing library"))
+
+    def test_retry_after_can_use_an_http_date(self):
+        from datetime import UTC, datetime
+
+        from httpx import Headers
+
+        now = datetime(2026, 12, 19, 12, tzinfo=UTC)
+        with (
+            patch("github_client.datetime") as clock,
+            patch("github_client.time.sleep") as sleep,
+        ):
+            clock.now.return_value = now
+            self.assertTrue(retry_429(Headers({"Retry-After": "Sat, 19 Dec 2026 12:00:10 GMT"}), 0))
+        sleep.assert_called_once_with(10)
 
     def test_github_annotation_prefix_is_removed_from_evidence(self):
         self.assertEqual(
