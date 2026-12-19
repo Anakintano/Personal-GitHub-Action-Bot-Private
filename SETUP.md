@@ -123,3 +123,8 @@ Use `python -m scripts.sqlite_backup ./explainer.sqlite ./explainer-backup.sqlit
 ### Check required environment settings
 
 Set the required values in your shell, then run `python -m scripts.config_preflight`. The check reports missing names and invalid numeric fields without printing values. It checks GitHub App ID, installation IDs, the daily limit, and required App/model credentials. It reads the process environment only, it does not parse `.env` files or contact external services.
+
+
+### Clear old stored log excerpts
+
+Back up the database privately before maintenance. Preview with `python -m scripts.sqlite_prune_logs ./explainer.sqlite 2026-01-01`; add `--apply` to clear excerpts charged before that UTC date. The default is a dry run. It modifies only `trimmed_log`, preserving analysis decisions, event deduplication, and rows. Synthetic or uncharged rows with a null `charged_day` are skipped. The published comment body may still contain the error evidence, so this does not remove evidence already posted to GitHub. The tool requires an existing database and opens it read-write only for the explicit apply operation. Stop the service before maintenance to avoid concurrent writes.
