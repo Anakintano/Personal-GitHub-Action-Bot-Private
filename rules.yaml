@@ -1,3 +1,6 @@
 dependency: 'ModuleNotFoundError|Cannot find module|Could not resolve dependencies'
 oom: '\bexit code 137\b|\bOOMKilled\b'
 config-secret: 'missing (?:required )?(?:secret|environment variable)|secret .+ (?:is not set|is missing)'
+lint/type: 'error TS[0-9]{4}|mypy: error:|ruff check failed'
+test: '\bAssertionError\b|\b[1-9][0-9]* failed\b|\btests? failed\b'
+build/compile: '\bcompilation (?:failed|terminated)\b|\bfailed to compile\b'
