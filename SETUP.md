@@ -63,6 +63,8 @@ The hosted model has no tools, secrets, or permission to change anything. It tur
 
 The webhook has no polling or cron. The service saves each accepted GitHub event to SQLite before responding and replays pending events at startup. Use the GitHub App's recent deliveries to retry a failed delivery while the service is running. A crash between the hosted model responding and SQLite saving the result can cause one more request on redelivery. One replica serializes comment creation because GitHub offers no atomic comment upsert.
 
+To debug category rules locally, install the Python requirements and run `python -m scripts.rule_hint failed-job.log`. The command applies the service's redaction and log selection, then prints the first matching rule category. It does not print the log itself or call the hosted model.
+
 ## Classifier evaluation
 
 `ml/data/seed.csv` contains 120 **synthetic** examples, 20 per category. On a stratified 75/25 split with seed 42, logistic regression with `C=10` and `max_iter=1000` scored **73.3% held-out accuracy (22 of 30)**. That is one extra correct prediction on the same synthetic holdout. On the saved RepLift log, the `lint/type` score rose from **28.0% to 57.7%**. This is a sharper model score, with no demonstrated improvement in calibration or accuracy on real CI runs.
