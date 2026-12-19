@@ -75,6 +75,10 @@ The webhook has no polling or cron. The service saves each accepted GitHub event
 
 The trainer refits TF-IDF and logistic regression on all seed rows after evaluation. Run `python ml/train.py --db /path/to/explainer.sqlite` to include collected, redacted log excerpts with accepted labels. These are model-derived labels and can carry errors into the next training run. The six-class trainer skips unsure results and the rule-only `oom` category. The Docker build bakes in a locally generated `ml/model.joblib` if present, or trains from seed. Keep the database out of the image and load model files only from trusted builds.
 
+To train a candidate without replacing the artifact the app loads, run `python -m ml.train --output /path/to/candidate.joblib`.
+
+Use `--report /path/to/metrics.json` to save the synthetic holdout results, confusion matrix, and sample counts. Matrix rows are actual categories. Columns are predictions, in the listed label order.
+
 ## Monitoring and deployment
 
 Prometheus scrapes `/metrics`. The dashboard shows accepted diagnoses by category and hint source, LLM tokens and latency, rate limits, and analysis errors. Hint source identifies agreement with rules first, then ML, and otherwise the LLM category. See the [GCP runbook](infra/README.md) for Terraform state and GKE setup, the Kubernetes Secret, and delivery from GitHub Actions or Jenkins.
