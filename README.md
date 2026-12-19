@@ -33,4 +33,8 @@ The PR screenshots show the demo service before it loaded the classifier and com
 
 The classifier scored **73.3% (22/30)** on a synthetic holdout. See the [confusion matrix and setup guide](SETUP.md#classifier-evaluation) or the [GKE runbook](infra/README.md).
 
+## Log privacy
+
+The hosted NVIDIA model receives failed step names, trimmed log excerpts, and category hints. Automated redaction covers common credential formats. Keep sensitive values out of CI output because patterns can miss credentials. The service also stores processed excerpts and diagnosis results in SQLite.
+
 [MIT License](LICENSE)
