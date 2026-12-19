@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import store
+from analyze import collect_failure_logs
 from github_client import GitHubClient, retry_429
 from log_processor import trim_log
 from ml.model import load_model, predict
@@ -82,6 +83,18 @@ class ReviewRegressions(unittest.TestCase):
             self.assertIn("error one", client.step_log(12, steps[0]))
             self.assertIn("error two", client.step_log(12, steps[1]))
         download.assert_called_once()
+
+    def test_continues_collecting_when_one_step_log_is_unavailable(self):
+        client = GitHubClient("unused", "owner/repo", "app[bot]")
+        steps = [(12, {"number": 1}, "build"), (15, {"number": 2}, "type check")]
+        with (
+            patch.object(client, "failed_steps", return_value=iter(steps)),
+            patch.object(client, "step_log", side_effect=[ValueError("expired"), "error: wrong type"]),
+        ):
+            self.assertEqual(
+                collect_failure_logs(client, 31, 1),
+                [("type check", "error: wrong type")],
+            )
 
     def test_accepted_event_survives_reopening_sqlite(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(
