@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -9,7 +10,7 @@ CATEGORIES = ("dependency", "test", "lint/type", "build/compile", "config-secret
 
 @lru_cache(maxsize=1)
 def load_model():
-    return joblib.load(MODEL_PATH)
+    return joblib.load(os.getenv("CLASSIFIER_MODEL_PATH") or MODEL_PATH)
 
 
 def predict(log: str) -> tuple[str, float]:

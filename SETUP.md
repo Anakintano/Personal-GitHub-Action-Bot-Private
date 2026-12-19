@@ -15,6 +15,7 @@ Stop the local stack with `docker compose down`. The named volumes preserve the 
 | Variable | Purpose |
 | --- | --- |
 | NVIDIA_API_KEY | Enables hosted model diagnosis. |
+| CLASSIFIER_MODEL_PATH | Optional path to a locally trusted classifier artifact. Defaults to ml/model.joblib. |
 | LLM_MODEL | Model ID. Defaults to nvidia/nemotron-3.5-bolt-e4b. |
 | DAILY_ANALYSIS_LIMIT | Failure analysis budget per repository and UTC day. Defaults to 20. |
 | GITHUB_APP_ID | Numeric GitHub App ID. |
