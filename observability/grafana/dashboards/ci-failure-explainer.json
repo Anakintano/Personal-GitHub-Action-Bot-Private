@@ -157,6 +157,36 @@
           "legendFormat": "Errors"
         }
       ]
+    },
+    {
+      "id": 6,
+      "title": "Prometheus scrape status",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ci-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"ci-failure-explainer\"}",
+          "legendFormat": "Explainer scrape"
+        }
+      ]
     }
   ]
 }
