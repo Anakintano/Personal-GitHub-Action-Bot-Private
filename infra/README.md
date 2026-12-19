@@ -83,6 +83,19 @@ Add these repository Actions variables before dispatching **CI and delivery** on
 
 The workflow lints and builds PRs. On `main`, it also pushes an image tagged with the commit SHA, applies the Deployment with the pushed digest, and waits for rollout. The delivery identity can manage Deployments in this namespace. The operator manages Secrets, the PVC, and Ingress separately. The app uses one replica with the Recreate strategy and a single-writer disk, so updates briefly interrupt intake. Rotate app secrets in Kubernetes and restart the Deployment from the operator account to pick up new environment values.
 
+## Diagnose a deployment
+
+Run these commands from an operator session connected to the intended cluster.
+
+```bash
+kubectl -n ci-failure-explainer rollout status deployment/ci-failure-explainer --timeout=30s
+kubectl -n ci-failure-explainer get pods,pvc,service,ingress
+kubectl -n ci-failure-explainer get events --sort-by=.lastTimestamp
+kubectl -n ci-failure-explainer describe managedcertificate ci-failure-explainer
+```
+
+If a pod remains pending, inspect its events and the claim status. If the deployment is ready but the webhook is unreachable, check the Ingress address, DNS, and certificate status. To inspect the app directly from your workstation, run `kubectl -n ci-failure-explainer port-forward service/ci-failure-explainer 8000:80` and open [the health endpoint](http://127.0.0.1:8000/healthz).
+
 ## Jenkins delivery
 
 Configure a Jenkins Multibranch Pipeline from this repository with branch discovery restricted to trusted `main` and PR discovery disabled. Use a dedicated Linux agent labeled `gcp-delivery` with Python 3.11, Docker, the Google Cloud CLI, `gke-gcloud-auth-plugin`, and `kubectl`. Attach the Terraform `delivery_service_account` to a GCE agent with the `cloud-platform` OAuth scope and let `gcloud` use the VM identity. Set `GCP_PROJECT_ID` and `GCP_REGION` on the agent. The Jenkinsfile performs the same lint, build, digest push, and rollout steps. Jenkins intake for failures in other repositories is a separate feature of the app.
