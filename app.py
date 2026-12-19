@@ -1,8 +1,10 @@
 import hmac
 import logging
+import math
 import os
 import re
 import sqlite3
+from datetime import UTC, datetime, timedelta
 from asyncio import Lock, create_task
 from contextlib import asynccontextmanager
 from typing import Annotated
@@ -237,7 +239,15 @@ def handle_jenkins(repo: str, event: str, log: str) -> dict:
             return {"comment": previous["body"], "category": previous["category"]}
         if not store.reserve(db, repo, event, failure=True):
             RATE_LIMITED.inc()
-            raise HTTPException(429, "Daily analysis limit reached")
+            now = datetime.now(UTC)
+            tomorrow = now.date() + timedelta(days=1)
+            reset = datetime.combine(tomorrow, datetime.min.time(), tzinfo=UTC)
+            retry_after = math.ceil((reset - now).total_seconds())
+            raise HTTPException(
+                429,
+                "Daily analysis limit reached",
+                headers={"Retry-After": str(retry_after)},
+            )
         result = analyze([("Jenkins build", trim_log(log))])
         store.save(db, repo, event, result)
         store.finish(db, repo, event)
