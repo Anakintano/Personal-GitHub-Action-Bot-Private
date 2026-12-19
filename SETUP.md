@@ -8,6 +8,8 @@ With Docker running, copy `.env.example` to `.env` and run `docker compose up --
 
 To run just the app with Python 3.11, install `requirements.txt`, run `python ml/train.py`, set configuration in your environment, and run `python -m uvicorn app:app`. Compose reads `.env`; Uvicorn does not load it automatically. Use one worker and one replica with the SQLite volume.
 
+Stop the local stack with `docker compose down`. The named volumes preserve the SQLite database and Prometheus history across container recreation. Adding `--volumes` deletes both volumes and their data. Back up SQLite before removing its volume if you need the stored analyses or webhook inbox.
+
 ## Configuration reference
 
 | Variable | Purpose |
