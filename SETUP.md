@@ -27,6 +27,8 @@ Stop the local stack with `docker compose down`. The named volumes preserve the 
 | JENKINS_REPOSITORIES | Comma-separated owner/repo allowlist for Jenkins requests. |
 | SQLITE_PATH | Path to the SQLite database. Defaults to explainer.sqlite locally and /data/explainer.sqlite in the container. |
 
+If the local classifier artifact is missing, the service can still request a diagnosis using the log and available rules. It logs a warning and omits the classifier hint. Restart the service after installing an artifact so it can reload the model.
+
 ## Install on a GitHub repository
 
 1. [Register a GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app). Point its webhook URL at your HTTPS service's `/github` route and set a webhook secret. For local development the URL must forward to port 8000 and be reachable by GitHub.

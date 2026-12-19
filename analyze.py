@@ -76,7 +76,7 @@ def collect_failure_logs(
 def ask_nvidia(
     steps: list[tuple[str, str]],
     rule: str | None,
-    prediction: tuple[str, float],
+    prediction: tuple[str, float] | None,
     api_key: str,
 ) -> str:
     payload = {
@@ -156,7 +156,7 @@ def analyze(steps: list[tuple[str, str]]) -> Analysis:
     prediction = predict(trimmed)
     footer = (
         f"\n\n_Classifier: {prediction[0]} ({prediction[1]:.0%})_"
-        if prediction[1] >= 0.5
+        if prediction and prediction[1] >= 0.5
         else ""
     )
     api_key = os.getenv("NVIDIA_API_KEY")
@@ -196,7 +196,7 @@ def analyze(steps: list[tuple[str, str]]) -> Analysis:
         "rules"
         if diagnosis.category == rule
         else "ml"
-        if diagnosis.category == prediction[0]
+        if prediction and diagnosis.category == prediction[0]
         else "llm"
     )
     ANALYSES.labels(category=diagnosis.category, source=source).inc()
