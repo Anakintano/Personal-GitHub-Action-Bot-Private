@@ -101,3 +101,11 @@ cat failed-job.log | python -m scripts.redact_log --max-bytes 12000
 ```
 
 The command uses the service's `trim_log` function. It removes recognized secret patterns, keeps error context within the byte limit, and writes the result to standard output. Pattern-based redaction cannot identify every secret format, so inspect output before sharing it.
+
+### Inspect SQLite counts
+
+```bash
+python -m scripts.sqlite_status /path/to/explainer.sqlite
+```
+
+This opens the database read-only and prints table counts and analysis categories. It never prints stored logs, event payloads, or comment bodies. For the Compose database, stop Explainer with `docker compose stop explainer` before copying the volume database with `docker compose cp explainer:/data/explainer.sqlite ./explainer.sqlite`, then restart it with `docker compose start explainer`.
