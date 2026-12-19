@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import store
+from github_client import GitHubClient
 from log_processor import trim_log
 
 
@@ -32,6 +33,30 @@ class ReviewRegressions(unittest.TestCase):
             token = prefix + "x" * 24
             with self.subTest(prefix=prefix):
                 self.assertEqual(trim_log("error: " + token), "error: [REDACTED]")
+
+    def test_reuses_the_fallback_job_log_across_failed_steps(self):
+        from httpx import Response
+
+        client = GitHubClient("unused", "owner/repo", "app[bot]")
+        steps = [
+            {
+                "number": number,
+                "started_at": f"2026-11-03T10:01:0{number}+00:00",
+                "completed_at": f"2026-11-03T10:01:0{number}+00:00",
+            }
+            for number in (1, 2)
+        ]
+        log = (
+            "2026-11-03T10:01:01Z error one\n"
+            "2026-11-03T10:01:02Z error two\n"
+        )
+        with (
+            patch.object(client, "request", side_effect=[Response(404), Response(302), Response(404)]),
+            patch.object(client, "download_log", return_value=log) as download,
+        ):
+            self.assertIn("error one", client.step_log(12, steps[0]))
+            self.assertIn("error two", client.step_log(12, steps[1]))
+        download.assert_called_once()
 
     def test_accepted_event_survives_reopening_sqlite(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(
