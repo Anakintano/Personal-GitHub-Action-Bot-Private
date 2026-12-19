@@ -88,3 +88,16 @@ Prometheus scrapes `/metrics`. The dashboard shows accepted diagnoses by categor
 Run the regression tests with `python -m unittest discover -s tests -v`. See [TESTING_TODO.md](TESTING_TODO.md) for remaining coverage.
 
 The file structure follows the DevOpsBoys [CI/CD failure analyzer tutorial](https://devopsboys.com/blog/build-cicd-failure-analyzer-langchain-2026). The implementation is original.
+
+## Local operator scripts
+
+Run these modules from the repository root. They do not contact GitHub or the model provider.
+
+### Preview log redaction
+
+```bash
+python -m scripts.redact_log failed-job.log
+cat failed-job.log | python -m scripts.redact_log --max-bytes 12000
+```
+
+The command uses the service's `trim_log` function. It removes recognized secret patterns, keeps error context within the byte limit, and writes the result to standard output. Pattern-based redaction cannot identify every secret format, so inspect output before sharing it.
