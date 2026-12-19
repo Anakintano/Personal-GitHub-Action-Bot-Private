@@ -45,6 +45,11 @@ def initialize() -> None:
         """)
 
 
+def check_ready() -> None:
+    with connect() as db:
+        db.execute("SELECT 1 FROM inbox LIMIT 1").fetchone()
+
+
 def enqueue(event: str, payload: str) -> None:
     with connect() as db, db:
         db.execute("INSERT OR IGNORE INTO inbox VALUES (?, ?)", (event, payload))

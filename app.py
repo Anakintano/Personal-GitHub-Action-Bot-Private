@@ -2,6 +2,7 @@ import hmac
 import logging
 import os
 import re
+import sqlite3
 from asyncio import Lock, create_task
 from contextlib import asynccontextmanager
 from typing import Annotated
@@ -69,6 +70,15 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 
 @app.get("/healthz")
 def health():
+    return {"status": "ok"}
+
+
+@app.get("/readyz")
+def readiness():
+    try:
+        store.check_ready()
+    except (sqlite3.Error, OSError):
+        raise HTTPException(503, "Database unavailable") from None
     return {"status": "ok"}
 
 
