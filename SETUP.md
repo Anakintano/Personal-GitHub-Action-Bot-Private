@@ -84,6 +84,8 @@ Use `--report /path/to/metrics.json` to save the synthetic holdout results, conf
 
 Use `python -m ml.train --evaluate-only` to run the synthetic holdout evaluation without replacing the model file. It can still produce a JSON report.
 
+To compare a reviewed synthetic corpus with the bundled seed, pass `--synthetic-seed /path/to/seed.csv`. Supply `log` and `category` columns and at least four non-empty examples for each classifier category. Keep your corpus separate from production logs.
+
 ## Monitoring and deployment
 
 Prometheus scrapes `/metrics`. The dashboard shows accepted diagnoses by category and hint source, LLM tokens and latency, rate limits, and analysis errors. Hint source identifies agreement with rules first, then ML, and otherwise the LLM category. See the [GCP runbook](infra/README.md) for Terraform state and GKE setup, the Kubernetes Secret, and delivery from GitHub Actions or Jenkins.
