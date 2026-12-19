@@ -106,9 +106,10 @@ The command uses the service's `trim_log` function. It removes recognized secret
 
 ```bash
 python -m scripts.sqlite_status /path/to/explainer.sqlite
+python -m scripts.sqlite_status /path/to/explainer.sqlite --json
 ```
 
-This opens the database read-only and prints table counts and analysis categories. It never prints stored logs, event payloads, or comment bodies. For a Compose database, stop Explainer before copying its volume file, then restart it after the copy. SQLite database files should not be copied while a writer is active.
+This opens the database read-only and prints table counts and analysis categories. Add `--json` for machine-readable JSON. It never prints stored logs, event payloads, or comment bodies. For a Compose database, stop Explainer before copying its volume file, then restart it after the copy. SQLite database files should not be copied while a writer is active.
 
 
 Use `python -m scripts.sqlite_backup ./explainer.sqlite ./explainer-backup.sqlite` to make a consistent SQLite snapshot when the source file is accessible to the command. It opens the source read-only, uses SQLite's backup API, reserves a new destination exclusively, and removes only that reserved output if backup fails. For Compose, stop Explainer before copying the database file out of its volume, then restart it after the copy.
