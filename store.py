@@ -63,6 +63,11 @@ def pending() -> list[tuple[str, str]]:
         ]
 
 
+def pending_count() -> int:
+    with connect() as db:
+        return db.execute("SELECT COUNT(*) FROM inbox").fetchone()[0]
+
+
 def acknowledge(event: str) -> None:
     with connect() as db, db:
         db.execute("DELETE FROM inbox WHERE event = ?", (event,))

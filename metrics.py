@@ -1,4 +1,8 @@
-from prometheus_client import Counter, Histogram
+from prometheus_client import Counter, Gauge, Histogram
+
+INBOX_PENDING = Gauge(
+    "webhook_inbox_pending", "Webhook deliveries currently pending processing."
+)
 
 ANALYSES = Counter(
     "analyses_total",
