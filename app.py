@@ -26,7 +26,7 @@ from analyze import UNAVAILABLE, Analysis, analyze, collect_failure_logs
 from comment_formatter import format_fixed
 from github_client import GitHubClient, installation_token
 from log_processor import trim_log
-from metrics import ANALYSIS_ERRORS, INBOX_PENDING, RATE_LIMITED
+from metrics import ANALYSIS_ERRORS, GITHUB_DELIVERIES, INBOX_PENDING, RATE_LIMITED
 
 REPO_PATTERN = r"^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[a-zA-Z0-9_.-]{1,100}$"
 WORK = Lock()
@@ -218,6 +218,7 @@ async def github_webhook(request: Request, background: BackgroundTasks):
     if not hmac.compare_digest(expected, received):
         raise HTTPException(401, "Invalid webhook signature")
     if request.headers.get("X-GitHub-Event") != "workflow_run":
+        GITHUB_DELIVERIES.labels(status="ignored").inc()
         return {"status": "ignored"}
     try:
         delivery = Delivery.model_validate_json(body)
@@ -229,10 +230,12 @@ async def github_webhook(request: Request, background: BackgroundTasks):
         "failure",
         "success",
     }:
+        GITHUB_DELIVERIES.labels(status="ignored").inc()
         return {"status": "ignored"}
     run = delivery.workflow_run
     event = f"{delivery.repository.id}:{run.id}:{run.run_attempt}"
     await run_in_threadpool(store.enqueue, event, delivery.model_dump_json())
+    GITHUB_DELIVERIES.labels(status="accepted").inc()
     background.add_task(process_github, event, delivery)
     return {"status": "accepted"}
 
