@@ -274,6 +274,40 @@
           "legendFormat": "CPU cores"
         }
       ]
+    },
+    {
+      "id": 10,
+      "title": "Application open file descriptors",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ci-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "process_open_fds{job=\"ci-failure-explainer\"}",
+          "legendFormat": "Open"
+        },
+        {
+          "refId": "B",
+          "expr": "process_max_fds{job=\"ci-failure-explainer\"}",
+          "legendFormat": "Limit"
+        }
+      ]
     }
   ]
 }
