@@ -24,7 +24,7 @@ from analyze import UNAVAILABLE, Analysis, analyze, collect_failure_logs
 from comment_formatter import format_fixed
 from github_client import GitHubClient, installation_token
 from log_processor import trim_log
-from metrics import ANALYSIS_ERRORS, RATE_LIMITED
+from metrics import ANALYSIS_ERRORS, INBOX_PENDING, RATE_LIMITED
 
 REPO_PATTERN = r"^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[a-zA-Z0-9_.-]{1,100}$"
 WORK = Lock()
@@ -58,6 +58,7 @@ class Delivery(BaseModel):
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     await run_in_threadpool(store.initialize)
+    INBOX_PENDING.set_function(pending_inbox_metric)
     recovery = create_task(recover_inbox())
     try:
         yield
@@ -71,6 +72,13 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 @app.get("/healthz")
 def health():
     return {"status": "ok"}
+
+
+def pending_inbox_metric() -> float:
+    try:
+        return float(store.pending_count())
+    except (sqlite3.Error, OSError):
+        return float("nan")
 
 
 @app.get("/readyz")
@@ -181,8 +189,13 @@ async def process_github(event: str, delivery: Delivery) -> None:
 
 
 async def recover_inbox() -> None:
-    for event, payload in await run_in_threadpool(store.pending):
-        await process_github(event, Delivery.model_validate_json(payload))
+    try:
+        pending = await run_in_threadpool(store.pending)
+        LOG.info("Webhook recovery found %d pending deliveries", len(pending))
+        for event, payload in pending:
+            await process_github(event, Delivery.model_validate_json(payload))
+    except Exception as exc:
+        LOG.error("Webhook recovery stopped (%s)", type(exc).__name__)
 
 
 @app.post("/github", status_code=202)
