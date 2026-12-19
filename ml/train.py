@@ -29,7 +29,13 @@ def main() -> None:
     parser.add_argument(
         "--report", type=Path, help="Write synthetic holdout metrics as JSON",
     )
+    parser.add_argument(
+        "--evaluate-only", action="store_true",
+        help="Evaluate the synthetic holdout without writing a classifier artifact",
+    )
     args = parser.parse_args()
+    if args.evaluate_only and args.db:
+        parser.error("--db is used only for final training")
     if args.report and args.report.resolve() == args.output.resolve():
         parser.error("--report and --output must point to different files")
     if args.db and args.db.resolve() in {
@@ -63,17 +69,18 @@ def main() -> None:
                     logs.append(log)
                     labels.append(category)
 
-    model.fit(logs, labels)
-    with TemporaryDirectory(dir=args.output.parent) as directory:
-        candidate = Path(directory) / args.output.name
-        joblib.dump(model, candidate)
-        candidate.replace(args.output)
-    print(f"Saved {args.output} from {len(logs)} examples.")
+    if not args.evaluate_only:
+        model.fit(logs, labels)
+        with TemporaryDirectory(dir=args.output.parent) as directory:
+            candidate = Path(directory) / args.output.name
+            joblib.dump(model, candidate)
+            candidate.replace(args.output)
+        print(f"Saved {args.output} from {len(logs)} examples.")
     if args.report:
         report = {
             "seed_examples": len(rows),
             "held_out_examples": len(held_out_y),
-            "final_training_examples": len(logs),
+            "final_training_examples": None if args.evaluate_only else len(logs),
             "synthetic_holdout_accuracy": float(accuracy),
             "labels": CATEGORIES,
             "confusion_matrix": matrix.tolist(),

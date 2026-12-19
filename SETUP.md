@@ -79,6 +79,8 @@ To train a candidate without replacing the artifact the app loads, run `python -
 
 Use `--report /path/to/metrics.json` to save the synthetic holdout results, confusion matrix, and sample counts. Matrix rows are actual categories. Columns are predictions, in the listed label order.
 
+Use `python -m ml.train --evaluate-only` to run the synthetic holdout evaluation without replacing the model file. It can still produce a JSON report.
+
 ## Monitoring and deployment
 
 Prometheus scrapes `/metrics`. The dashboard shows accepted diagnoses by category and hint source, LLM tokens and latency, rate limits, and analysis errors. Hint source identifies agreement with rules first, then ML, and otherwise the LLM category. See the [GCP runbook](infra/README.md) for Terraform state and GKE setup, the Kubernetes Secret, and delivery from GitHub Actions or Jenkins.
