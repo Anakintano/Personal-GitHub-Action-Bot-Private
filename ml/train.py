@@ -1,5 +1,6 @@
 import argparse
 import csv
+import json
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -20,7 +21,20 @@ else:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate the synthetic seed and train the CI classifier.")
     parser.add_argument("--db", type=Path, help="Read collected analyses from an existing SQLite database")
+    parser.add_argument(
+        "--output", type=Path, default=MODEL_PATH,
+        help="Classifier artifact path (default: ml/model.joblib)",
+    )
+    parser.add_argument(
+        "--report", type=Path, help="Write synthetic holdout metrics as JSON",
+    )
     args = parser.parse_args()
+    if args.report and args.report.resolve() == args.output.resolve():
+        parser.error("--report and --output must point to different files")
+    if args.db and args.db.resolve() in {
+        args.output.resolve(), args.report.resolve() if args.report else None
+    }:
+        parser.error("Classifier output and report cannot overwrite --db")
 
     with Path(__file__).with_name("data").joinpath("seed.csv").open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
@@ -38,7 +52,8 @@ def main() -> None:
     accuracy = accuracy_score(held_out_y, predicted)
     print(f"Synthetic held-out accuracy ({len(held_out_y)} examples): {accuracy:.1%}")
     print("Rows = actual, columns = predicted:", ", ".join(CATEGORIES))
-    print(confusion_matrix(held_out_y, predicted, labels=CATEGORIES))
+    matrix = confusion_matrix(held_out_y, predicted, labels=CATEGORIES)
+    print(matrix)
 
     if args.db:
         with closing(sqlite3.connect(f"{args.db.resolve().as_uri()}?mode=ro", uri=True)) as db:
@@ -48,8 +63,18 @@ def main() -> None:
                     labels.append(category)
 
     model.fit(logs, labels)
-    joblib.dump(model, MODEL_PATH)
-    print(f"Saved {MODEL_PATH.name} from {len(logs)} examples.")
+    joblib.dump(model, args.output)
+    print(f"Saved {args.output} from {len(logs)} examples.")
+    if args.report:
+        report = {
+            "seed_examples": len(rows),
+            "held_out_examples": len(held_out_y),
+            "final_training_examples": len(logs),
+            "synthetic_holdout_accuracy": float(accuracy),
+            "labels": CATEGORIES,
+            "confusion_matrix": matrix.tolist(),
+        }
+        args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
