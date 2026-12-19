@@ -2,6 +2,7 @@ import argparse
 import csv
 import json
 import sqlite3
+from collections import Counter
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -33,7 +34,16 @@ def main() -> None:
         "--evaluate-only", action="store_true",
         help="Evaluate the synthetic holdout without writing a classifier artifact",
     )
+    parser.add_argument(
+        "--synthetic-seed", type=Path,
+        default=Path(__file__).with_name("data") / "seed.csv",
+        help="CSV with log and category columns for a synthetic training seed",
+    )
     args = parser.parse_args()
+    if args.synthetic_seed.resolve() in {
+        args.output.resolve(), args.report.resolve() if args.report else None
+    }:
+        parser.error("Classifier output and report cannot overwrite the seed CSV")
     if args.evaluate_only and args.db:
         parser.error("--db is used only for final training")
     if args.report and args.report.resolve() == args.output.resolve():
@@ -43,10 +53,18 @@ def main() -> None:
     }:
         parser.error("Classifier output and report cannot overwrite --db")
 
-    with Path(__file__).with_name("data").joinpath("seed.csv").open(encoding="utf-8", newline="") as file:
-        rows = list(csv.DictReader(file))
-    logs = [row["log"] for row in rows]
-    labels = [row["category"] for row in rows]
+    with args.synthetic_seed.open(encoding="utf-8", newline="") as file:
+        reader = csv.DictReader(file)
+        if not {"log", "category"} <= set(reader.fieldnames or ()):
+            parser.error("seed CSV must contain log and category columns")
+        rows = list(reader)
+    logs = [row["log"] or "" for row in rows]
+    labels = [row["category"] or "" for row in rows]
+    if any(not line.strip() for line in logs) or set(labels) - set(CATEGORIES):
+        parser.error("seed CSV contains an empty log or unknown category")
+    counts = Counter(labels)
+    if any(counts[category] < 4 for category in CATEGORIES):
+        parser.error("seed CSV needs at least four examples per supported category")
 
     train_x, held_out_x, train_y, held_out_y = train_test_split(
         logs, labels, test_size=0.25, stratify=labels, random_state=42
