@@ -54,6 +54,7 @@ class GitHubClient:
     def __init__(self, token: str, repository: str, bot_login: str):
         self.repo = f"https://api.github.com/repos/{repository}"
         self.bot_login = bot_login
+        self._fallback_job_log: tuple[int, str] | None = None
         self.headers = {
             "Authorization": f"Bearer {token}",
             "Accept": "application/vnd.github+json",
@@ -124,7 +125,11 @@ class GitHubClient:
         # The step route can be unavailable even when the failed job log exists.
         start = datetime.fromisoformat(step["started_at"])
         end = datetime.fromisoformat(step["completed_at"]) + timedelta(seconds=1)
-        log = self.download_log(self.request("GET", f"actions/jobs/{job_id}/logs"))
+        if self._fallback_job_log is None or self._fallback_job_log[0] != job_id:
+            log = self.download_log(self.request("GET", f"actions/jobs/{job_id}/logs"))
+            self._fallback_job_log = (job_id, log)
+        else:
+            _, log = self._fallback_job_log
         selected = []
         for line in log.splitlines():
             timestamp, _, _ = line.partition(" ")
