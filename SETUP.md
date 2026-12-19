@@ -108,4 +108,7 @@ The command uses the service's `trim_log` function. It removes recognized secret
 python -m scripts.sqlite_status /path/to/explainer.sqlite
 ```
 
-This opens the database read-only and prints table counts and analysis categories. It never prints stored logs, event payloads, or comment bodies. For the Compose database, stop Explainer with `docker compose stop explainer` before copying the volume database with `docker compose cp explainer:/data/explainer.sqlite ./explainer.sqlite`, then restart it with `docker compose start explainer`.
+This opens the database read-only and prints table counts and analysis categories. It never prints stored logs, event payloads, or comment bodies. For a Compose database, stop Explainer before copying its volume file, then restart it after the copy. SQLite database files should not be copied while a writer is active.
+
+
+Use `python -m scripts.sqlite_backup ./explainer.sqlite ./explainer-backup.sqlite` to make a consistent SQLite snapshot when the source file is accessible to the command. It opens the source read-only, uses SQLite's backup API, reserves a new destination exclusively, and removes only that reserved output if backup fails. For Compose, stop Explainer before copying the database file out of its volume, then restart it after the copy.
