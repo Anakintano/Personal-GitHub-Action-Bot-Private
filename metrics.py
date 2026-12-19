@@ -3,6 +3,11 @@ from prometheus_client import Counter, Gauge, Histogram
 INBOX_PENDING = Gauge(
     "webhook_inbox_pending", "Webhook deliveries currently pending processing."
 )
+GITHUB_DELIVERIES = Counter(
+    "github_webhook_deliveries_total",
+    "GitHub workflow webhook deliveries accepted or ignored.",
+    ["status"],
+)
 
 ANALYSES = Counter(
     "analyses_total",
