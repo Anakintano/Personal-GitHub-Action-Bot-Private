@@ -27,6 +27,12 @@ class ReviewRegressions(unittest.TestCase):
         self.assertIn("exit code 1", trimmed)
         self.assertNotIn("synthetic-private-key-material", trimmed)
 
+    def test_redacts_gitlab_and_python_package_tokens_from_ci_logs(self):
+        for prefix in ("glpat-", "pypi-"):
+            token = prefix + "x" * 24
+            with self.subTest(prefix=prefix):
+                self.assertEqual(trim_log("error: " + token), "error: [REDACTED]")
+
     def test_accepted_event_survives_reopening_sqlite(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(
             "os.environ", {"SQLITE_PATH": str(Path(directory) / "events.sqlite")}

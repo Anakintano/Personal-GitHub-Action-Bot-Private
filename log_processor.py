@@ -14,6 +14,7 @@ SECRET = re.compile(
 TOKEN = re.compile(
     r"\b(?:github_pat_[\w]+|gh[pousr]_[A-Za-z0-9]+|(?:sk|nvapi)-[A-Za-z0-9_-]{16,}"
     r"|xox[baprs]-[A-Za-z0-9-]+|(?:AKIA|ASIA)[A-Z0-9]{16}"
+    r"|glpat-[A-Za-z0-9_-]{20,}|pypi-[A-Za-z0-9_-]{20,}"
     r"|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)"
 )
 PRIVATE_KEY = re.compile(
