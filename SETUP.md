@@ -8,6 +8,22 @@ With Docker running, copy `.env.example` to `.env` and run `docker compose up --
 
 To run just the app with Python 3.11, install `requirements.txt`, run `python ml/train.py`, set configuration in your environment, and run `python -m uvicorn app:app`. Compose reads `.env`; Uvicorn does not load it automatically. Use one worker and one replica with the SQLite volume.
 
+## Configuration reference
+
+| Variable | Purpose |
+| --- | --- |
+| NVIDIA_API_KEY | Enables hosted model diagnosis. |
+| LLM_MODEL | Model ID. Defaults to nvidia/nemotron-3.5-bolt-e4b. |
+| DAILY_ANALYSIS_LIMIT | Failure analysis budget per repository and UTC day. Defaults to 20. |
+| GITHUB_APP_ID | Numeric GitHub App ID. |
+| GITHUB_APP_PRIVATE_KEY | GitHub App private key in PEM form. |
+| GITHUB_APP_BOT_LOGIN | App bot login, including the [bot] suffix. Used to identify comments the App can update. |
+| GITHUB_WEBHOOK_SECRET | Shared secret used to verify GitHub delivery signatures. |
+| GITHUB_INSTALLATION_IDS | Comma-separated numeric IDs of allowed GitHub App installations. |
+| JENKINS_TOKEN | Shared bearer token for Jenkins requests. |
+| JENKINS_REPOSITORIES | Comma-separated owner/repo allowlist for Jenkins requests. |
+| SQLITE_PATH | Path to the SQLite database. Defaults to explainer.sqlite locally and /data/explainer.sqlite in the container. |
+
 ## Install on a GitHub repository
 
 1. [Register a GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app). Point its webhook URL at your HTTPS service's `/github` route and set a webhook secret. For local development the URL must forward to port 8000 and be reachable by GitHub.
