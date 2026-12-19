@@ -187,6 +187,35 @@
           "legendFormat": "Explainer scrape"
         }
       ]
+    },
+    {
+      "id": 7,
+      "title": "Mean LLM latency (15 min)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ci-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(llm_latency_seconds_sum[15m])) / sum(rate(llm_latency_seconds_count[15m]))",
+          "legendFormat": "Mean"
+        }
+      ]
     }
   ]
 }
