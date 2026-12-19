@@ -6,9 +6,16 @@ from unittest.mock import patch
 import store
 from github_client import GitHubClient
 from log_processor import trim_log
+from ml.model import load_model, predict
 
 
 class ReviewRegressions(unittest.TestCase):
+    def test_missing_classifier_returns_no_hint(self):
+        load_model.cache_clear()
+        self.addCleanup(load_model.cache_clear)
+        with patch("ml.model.joblib.load", side_effect=FileNotFoundError):
+            self.assertIsNone(predict("error: missing library"))
+
     def test_github_annotation_prefix_is_removed_from_evidence(self):
         self.assertEqual(
             trim_log("2026-11-03T10:01:02.123Z ##[error]src/demo.ts: error TS2322"),
