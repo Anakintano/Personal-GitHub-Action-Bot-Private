@@ -1,6 +1,6 @@
 # Remaining test coverage
 
-The regression tests in `tests/` cover private-key redaction, persistent inbox entries, and ordering of successful run attempts.
+The regression tests in `tests/` cover removal of GitHub's error annotation prefix, private-key redaction, persistent inbox entries, and ordering of successful run attempts.
 
 - Simulate GitHub API responses for paginated jobs and comments, fork PR head matches, ambiguous and missing PRs, failed downloads, rate limits, reruns, and in-place success edits. Verify that successful steps are never downloaded and signed downloads never receive the installation token.
 - Check log trimming with long, multiline, ANSI, timestamped, and credential-bearing output. Verify error context, whole evidence lines, redaction, and the shared byte budget.
