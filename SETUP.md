@@ -117,3 +117,8 @@ Use `python -m scripts.sqlite_backup ./explainer.sqlite ./explainer-backup.sqlit
 ### Check SQLite integrity
 
 `python -m scripts.sqlite_check ./explainer.sqlite` runs SQLite `quick_check` read-only. Exit status is 0 for a clean database, 1 when integrity issues are reported, and 2 when the check cannot run. It does not print database content.
+
+
+### Check required environment settings
+
+Set the required values in your shell, then run `python -m scripts.config_preflight`. The check reports missing names and invalid numeric fields without printing values. It checks GitHub App ID, installation IDs, the daily limit, and required App/model credentials. It reads the process environment only, it does not parse `.env` files or contact external services.
