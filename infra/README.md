@@ -63,7 +63,7 @@ Add an A record for `WEBHOOK_HOST` pointing to the output IP. In Cloud Shell or 
 )
 ```
 
-Use one deployment pipeline below. After it completes and the Google-managed certificate is `Active`, disable HTTP and configure webhook senders to use `https://$WEBHOOK_HOST/github` and `https://$WEBHOOK_HOST/jenkins`. GKE must program the load balancer before HTTP can be disabled. The Ingress serves only the webhook routes. Health probes use `/healthz`, and `/metrics` remains reachable through the internal Service.
+Use one deployment pipeline below. After it completes and the Google-managed certificate is `Active`, disable HTTP and configure webhook senders to use `https://$WEBHOOK_HOST/github` and `https://$WEBHOOK_HOST/jenkins`. GKE must program the load balancer before HTTP can be disabled. The Ingress serves only the webhook routes. The Kubernetes readiness probe uses `/readyz`, while the liveness probe and GKE load balancer health check use `/healthz`. The `/metrics` endpoint remains reachable through the internal Service.
 
 ```bash
 kubectl -n ci-failure-explainer describe managedcertificate ci-failure-explainer
