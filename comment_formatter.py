@@ -20,11 +20,12 @@ def format_fixed(repo: str, sha: str) -> str:
 
 
 def format_diagnosis(
-    failed_step: str, error_line: str, category: str, cause: str, fix: str
+    failed_step: str, error_line: str, category: str, cause: str, fix: str, confidence: float
 ) -> str:
     return (
         f"{format_failure(failed_step, error_line)}\n\n"
         f"Category: **{category}**\n\n"
+        f"Model's self-reported confidence: {confidence:.0%}\n\n"
         f"Likely cause\n\n{wrapped_block(cause)}\n\n"
         f"Suggested fix\n\n{wrapped_block(fix)}"
     )
