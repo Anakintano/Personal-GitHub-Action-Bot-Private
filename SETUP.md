@@ -112,3 +112,8 @@ This opens the database read-only and prints table counts and analysis categorie
 
 
 Use `python -m scripts.sqlite_backup ./explainer.sqlite ./explainer-backup.sqlite` to make a consistent SQLite snapshot when the source file is accessible to the command. It opens the source read-only, uses SQLite's backup API, reserves a new destination exclusively, and removes only that reserved output if backup fails. For Compose, stop Explainer before copying the database file out of its volume, then restart it after the copy.
+
+
+### Check SQLite integrity
+
+`python -m scripts.sqlite_check ./explainer.sqlite` runs SQLite `quick_check` read-only. Exit status is 0 for a clean database, 1 when integrity issues are reported, and 2 when the check cannot run. It does not print database content.
