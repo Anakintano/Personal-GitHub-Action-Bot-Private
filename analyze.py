@@ -63,14 +63,20 @@ def collect_failure_logs(
     if not steps:
         return []
     budget = 24_000 // len(steps)
-    return [
-        (
-            redact(name)[:300],
-            trim_log(github.step_log(job_id, step), max_bytes=budget),
-        )
-        for job_id, step, name in steps
-        if budget >= 1
-    ]
+    if budget < 1:
+        return []
+    collected = []
+    failure = None
+    for job_id, step, name in steps:
+        try:
+            raw = github.step_log(job_id, step)
+        except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+            failure = exc
+            continue
+        collected.append((redact(name)[:300], trim_log(raw, max_bytes=budget)))
+    if failure is not None and not collected:
+        raise failure
+    return collected
 
 
 def ask_nvidia(
