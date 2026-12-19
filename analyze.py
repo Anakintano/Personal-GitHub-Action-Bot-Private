@@ -207,6 +207,7 @@ def analyze(steps: list[tuple[str, str]]) -> Analysis:
             diagnosis.category,
             redact(diagnosis.cause),
             redact(diagnosis.fix),
+            diagnosis.confidence,
         )
         + footer,
         trimmed,
