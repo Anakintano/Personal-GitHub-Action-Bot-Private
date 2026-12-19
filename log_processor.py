@@ -44,8 +44,11 @@ def trim_log(log: str, *, max_bytes: int = 24_000) -> str:
     ]
     matches = [index for index, line in enumerate(lines) if ERROR.search(line)]
     keep = set()
+    covered_until = 0
     for index in matches:
-        keep.update(range(max(0, index - 50), min(len(lines), index + 51)))
+        end = min(len(lines), index + 51)
+        keep.update(range(max(covered_until, index - 50), end))
+        covered_until = end
     if not matches:
         keep.update(range(max(0, len(lines) - 50), len(lines)))
 
