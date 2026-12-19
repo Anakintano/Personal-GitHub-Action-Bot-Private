@@ -36,6 +36,10 @@ class ReviewRegressions(unittest.TestCase):
             "src/demo.ts: error TS2322",
         )
 
+    def test_github_group_markers_do_not_pollute_evidence(self):
+        log = "2026-11-03T10:01:02Z ##[group]Compile\nerror: missing header\n##[endgroup]"
+        self.assertEqual(trim_log(log), "error: missing header")
+
     def test_private_key_is_removed_as_one_block(self):
         log = (
             "2026-11-03T10:01:02.123Z ERROR loading credentials\n"

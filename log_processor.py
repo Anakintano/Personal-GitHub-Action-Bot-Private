@@ -1,6 +1,7 @@
 import re
 
 ANSI = re.compile(r"\x1b(?:\][^\x07\x1b]*(?:\x07|\x1b\\)|\[[0-?]*[ -/]*[@-~]|[@-_])")
+GROUP_MARKER = re.compile(r"^##\[(?:group|endgroup)\]")
 TIMESTAMP = re.compile(
     r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}) "
 )
@@ -33,9 +34,10 @@ def redact(text: str) -> str:
 
 def trim_log(log: str, *, max_bytes: int = 24_000) -> str:
     """Keep error context from a single failed step, within a byte budget."""
-    clean = "\n".join(
+    normalized = (
         TIMESTAMP.sub("", line) for line in ANSI.sub("", log).splitlines()
     )
+    clean = "\n".join(line for line in normalized if not GROUP_MARKER.match(line))
     lines = [
         redact(line)
         for line in PRIVATE_KEY.sub("[REDACTED PRIVATE KEY]", clean).splitlines()
