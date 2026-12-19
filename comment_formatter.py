@@ -15,8 +15,8 @@ def format_failure(failed_step: str, error_line: str) -> str:
     return f"### CI failed\n\nFailed step\n\n{step}\n\nLog evidence\n\n{evidence}"
 
 
-def format_fixed(sha: str) -> str:
-    return f"✅ fixed in `{sha[:7]}`"
+def format_fixed(repo: str, sha: str) -> str:
+    return f"✅ fixed in [{sha[:7]}](https://github.com/{repo}/commit/{sha})"
 
 
 def format_diagnosis(

@@ -144,7 +144,7 @@ def handle_github(delivery: Delivery) -> bool | None:
                 RATE_LIMITED.inc()
                 return
             if not failed:
-                body = format_fixed(run.head_sha)
+                body = format_fixed(repo, run.head_sha)
             elif (
                 previous is not None
                 and previous["body"] is not None
