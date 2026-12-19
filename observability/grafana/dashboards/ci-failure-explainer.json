@@ -308,6 +308,35 @@
           "legendFormat": "Limit"
         }
       ]
+    },
+    {
+      "id": 11,
+      "title": "Pending webhook deliveries",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ci-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "webhook_inbox_pending{job=\"ci-failure-explainer\"}",
+          "legendFormat": "Pending"
+        }
+      ]
     }
   ]
 }
