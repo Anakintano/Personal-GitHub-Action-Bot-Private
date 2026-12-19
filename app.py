@@ -197,7 +197,12 @@ async def recover_inbox() -> None:
         pending = await run_in_threadpool(store.pending)
         LOG.info("Webhook recovery found %d pending deliveries", len(pending))
         for event, payload in pending:
-            await process_github(event, Delivery.model_validate_json(payload))
+            try:
+                delivery = Delivery.model_validate_json(payload)
+            except (ValidationError, ValueError) as exc:
+                LOG.error("Skipping invalid webhook delivery %s (%s)", event, type(exc).__name__)
+                continue
+            await process_github(event, delivery)
     except Exception as exc:
         LOG.error("Webhook recovery stopped (%s)", type(exc).__name__)
 
